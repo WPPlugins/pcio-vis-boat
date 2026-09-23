@@ -1,0 +1,524 @@
+# Copyright (C) 2026 PCIO
+# This file is distributed under the GPL-2.0-or-later license.
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PCIO VIS Boat 1.0.0\n"
+"Report-Msgid-Bugs-To: https://www.pcio.dk/\n"
+"POT-Creation-Date: 2026-09-05 12:02+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: pcio-vis-boat\n"
+"X-Generator: Poedit 3.9\n"
+
+#. Plugin Name of the plugin
+#: pcio-vis-boat.php
+msgid "PCIO VIS Boat"
+msgstr ""
+
+#. Description of the plugin
+#: pcio-vis-boat.php
+msgid "Extends PCIO VIS Member Event with a boat club register: boats linked to an owner member, optional crew members per boat with subscription activity tracking, and a Boat Register admin page. Fields: home harbour, boat name, type, model, build year, sail number and MMSI."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:35
+msgid "You do not have permission to access this page."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:36
+msgid "Access denied"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:83
+msgid "Boat Register"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:84
+msgid "+ New boat"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:85
+#: includes/class-pcio-vis-boat-integration.php:227
+#: includes/class-pcio-vis-boat-signup-hooks.php:314
+#: includes/class-pcio-vis-boat-signup-hooks.php:391
+#: templates/signup.php:59
+msgid "Boat name"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:86
+#: includes/class-pcio-vis-boat-harbours-map.php:30
+#: includes/class-pcio-vis-boat-integration.php:228
+#: includes/class-pcio-vis-boat-integration.php:262
+msgid "Type"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:87
+#: includes/class-pcio-vis-boat-integration.php:229
+msgid "Model"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:88
+#: includes/class-pcio-vis-boat-signup-hooks.php:399
+#: templates/signup.php:67
+msgid "Home harbour"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:89
+#: includes/class-pcio-vis-boat-signup-hooks.php:434
+#: templates/signup.php:102
+msgid "Build year"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:90
+#: includes/class-pcio-vis-boat-signup-hooks.php:443
+#: templates/signup.php:111
+msgid "Sail number"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:91
+#: includes/class-pcio-vis-boat-integration.php:232
+#: includes/class-pcio-vis-boat-signup-hooks.php:451
+#: templates/signup.php:118
+msgid "MMSI"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:92
+msgid "Owner"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:93
+msgid "Owner member #"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:94
+msgid "Crew / co-owners"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:95
+msgid "Add crew member"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:96
+msgid "Member #"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:97
+msgid "Subscription ID"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:98
+msgid "Optional. Link to a pcio-vis-products subscription row."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:99
+msgid "Active"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:100
+msgid "Expires"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:101
+msgid "Notes"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:102
+msgid "Edit"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:103
+msgid "Delete"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:104
+msgid "Remove"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:105
+msgid "Save"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:106
+msgid "Cancel"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:107
+msgid "Delete this boat and all its crew links?"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:108
+msgid "No boats registered yet."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:109
+msgid "No crew members linked."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:110
+msgid "Save failed. Please try again."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:111
+msgid "Edit boat"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:112
+msgid "New boat"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:113
+msgid "Crew"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:114
+msgid "This will also remove all crew links."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:115
+msgid "Yes"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:116
+msgid "No"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:117
+msgid "Search…"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:118
+msgid "Add"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:119
+#: includes/class-pcio-vis-boat-signup-hooks.php:357
+msgid "Close"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:120
+msgid "Member"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:121
+msgid "Filter"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:122
+msgid "Showing"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:123
+msgid "of"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:124
+#: includes/class-pcio-vis-boat-harbours-map.php:64
+msgid "boats"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-admin.php:125
+msgid "No matches."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-harbours-map.php:24
+msgid "[pcio_boat_harbours_map]"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-harbours-map.php:25
+msgid "Displays an interactive map with all registered harbours. Each harbour with at least one member shows a numbered badge with the count of members that have it as their home harbour. Clicking a marker opens a popup listing the members. Harbours with no members show a small anchor icon. Provided by the PCIO VIS Boat plugin."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-harbours-map.php:29
+#: includes/class-pcio-vis-boat-integration.php:261
+msgid "Attribute"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-harbours-map.php:31
+#: includes/class-pcio-vis-boat-integration.php:263
+msgid "Default"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-harbours-map.php:32
+#: includes/class-pcio-vis-boat-integration.php:264
+msgid "Description"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-harbours-map.php:37
+msgid "string"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-harbours-map.php:39
+msgid "CSS height of the map container."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-harbours-map.php:44
+#: includes/class-pcio-vis-boat-integration.php:284
+msgid "Examples"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-harbours-map.php:63
+msgid "boat"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-harbours-map.php:65
+msgid "No boats registered here yet."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-harbours-map.php:72
+msgid "Harbour map"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-harbours-rest.php:51
+msgid "Security check failed."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-harbours-rest.php:59
+msgid "Harbour name is required."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-harbours-rest.php:62
+msgid "Invalid coordinates."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-harbours-rest.php:67
+msgid "Could not save harbour."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:52
+msgid "Manage boat register"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:99
+msgid "Boat"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:176
+#: includes/class-pcio-vis-boat-integration.php:204
+#: templates/admin.php:21
+msgid "Boats"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:179
+msgid "Browse and manage the boat register."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:230
+msgid "Built"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:231
+msgid "Sail no."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:233
+msgid "Harbour"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:234
+msgid "Note"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:235
+msgid "Save boat"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:236
+msgid "Boat saved."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:237
+msgid "Save failed: "
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:248
+msgid "[pcio_boat_signup]"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:250
+msgid "Public sign-up form for new boat-club members. Collects personal details and boat information, then directs the applicant to a Stripe payment page for the club membership subscription. After successful payment the member and boat records are created automatically."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:253
+msgid "Requires:"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:254
+msgid "Plugins pcio-vis-tickets and pcio-vis-products must be active. A product with"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:256
+msgid "must exist in the shop and be set to active."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:269
+msgid "URL"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:271
+msgid "Page the visitor is sent to if they cancel at the Stripe payment step. Defaults to the site home page."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:276
+msgid "Form fields collected"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:278
+msgid "Member details:"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:279
+msgid "Full name (required), email (required), phone, address."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:280
+msgid "Boat details:"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-integration.php:281
+msgid "Boat name (required), home harbour, type, model, build year, sail number, MMSI (9 digits)."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-rest.php:157
+#: includes/class-pcio-vis-boat-rest.php:185
+#: includes/class-pcio-vis-boat-rest.php:194
+#: includes/class-pcio-vis-boat-rest.php:220
+msgid "Boat not found."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-rest.php:167
+msgid "An owner member ID is required."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-rest.php:174
+msgid "Could not create the boat. Please try again."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-rest.php:217
+msgid "A member ID is required."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-rest.php:246
+msgid "Could not save boat. Please try again."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-signup-hooks.php:52
+msgid "Boat name (required)"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-signup-hooks.php:53
+msgid "Home harbour with autocomplete + Add on map (optional)"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-signup-hooks.php:54
+msgid "Boat type, boat model, build year, sail number, MMSI (optional)"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-signup-hooks.php:69
+msgid "Registrant's boat name"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-signup-hooks.php:84
+msgid "<strong>Backward-compat alias:</strong> the pcio-vis-boat plugin also registers %s as an alias that renders this same form. Existing pages using that shortcode continue to work unchanged."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-signup-hooks.php:101
+#: includes/class-pcio-vis-boat-signup-hooks.php:386
+#: templates/signup.php:54
+msgid "Boat details"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-signup-hooks.php:140
+msgid "Boat name is required."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-signup-hooks.php:143
+#: includes/class-pcio-vis-boat-signup-hooks.php:366
+msgid "MMSI must be exactly 9 digits."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-signup-hooks.php:146
+#: includes/class-pcio-vis-boat-signup-hooks.php:367
+msgid "Please enter a valid build year."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-signup-hooks.php:198
+msgid "Club membership"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-signup-hooks.php:353
+#: includes/class-pcio-vis-boat-signup-hooks.php:356
+msgid "Add harbour"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-signup-hooks.php:354
+msgid "Click the map to place the harbour."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-signup-hooks.php:355
+msgid "Harbour name"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-signup-hooks.php:412
+#: templates/signup.php:80
+msgid "Not in list? Add on map"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-signup-hooks.php:418
+#: templates/signup.php:86
+msgid "Boat type"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-signup-hooks.php:421
+#: templates/signup.php:89
+msgid "e.g. Sailing Yacht"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-signup-hooks.php:426
+#: templates/signup.php:94
+msgid "Boat model"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-signup-hooks.php:455
+#: templates/signup.php:122
+msgid "9 digits"
+msgstr ""
+
+#: pcio-vis-boat.php:115
+msgid "Member Event – Boat requires these plugins to be active: %s."
+msgstr ""
+
+#: templates/admin.php:41
+msgid "Loading&hellip;"
+msgstr ""
+
+#: templates/signup.php:18
+msgid "Your details"
+msgstr ""
+
+#: templates/signup.php:23
+msgid "Full name"
+msgstr ""
+
+#: templates/signup.php:31
+msgid "Email"
+msgstr ""
+
+#: templates/signup.php:39
+msgid "Phone"
+msgstr ""
+
+#: templates/signup.php:46
+msgid "Address"
+msgstr ""
+
+#: templates/signup.php:128
+msgid "* Required"
+msgstr ""
+
+#: templates/signup.php:133
+msgid "Continue to payment"
+msgstr ""
