@@ -3,7 +3,7 @@ Contributors: pcio
 Tags: members, boats, club, nautical
 Requires at least: 6.2
 Tested up to: 7.1
-Stable tag: 1.1
+Stable tag: 1.1.1
 Requires PHP: 8.1
 Requires Plugins: pcio-vis-member-event
 License: GPLv2 or later
