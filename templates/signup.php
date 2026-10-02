@@ -1,7 +1,7 @@
 <?php
 /**
  * Shortcode template: boat club member sign-up form.
- * Rendered by PCIO_VIS_Boat_Signup::render() via output buffer.
+ * Rendered by PCIO_VIS_Boat_Harbours::render() via output buffer.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -68,7 +68,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</label>
 				<input type="hidden" id="pcio-bs-harbour-id" name="harbour_id" value="0">
 				<div class="pcio-boat-signup__harbour-picker">
-					<input type="text" id="pcio-bs-home-harbour" name="home_harbour"
+					<input type="text" id="pcio-bs-home-harbour"
 						autocomplete="off" role="combobox" aria-expanded="false"
 						aria-autocomplete="list" aria-controls="pcio-bs-harbour-suggestions">
 					<ul id="pcio-bs-harbour-suggestions"

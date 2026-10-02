@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: PCIO VIS Boat 1.0.0\n"
 "Report-Msgid-Bugs-To: https://www.pcio.dk/\n"
 "POT-Creation-Date: 2026-08-01 00:00+0200\n"
-"PO-Revision-Date: 2026-08-12 12:29+0200\n"
+"PO-Revision-Date: 2026-10-02 18:57+0200\n"
 "Last-Translator: PCIO <info@pcio.dk>\n"
 "Language-Team: Danish\n"
 "Language: da_DK\n"
@@ -267,6 +267,9 @@ msgstr "Fortsæt til betaling"
 msgid "[pcio_boat_signup]"
 msgstr "[pcio_boat_signup]"
 
+msgid "[pcio_boat_edit_profile]"
+msgstr "[pcio_boat_edit_profile]"
+
 msgid "Public sign-up form for new boat-club members. Collects personal details and boat information, then directs the applicant to a Stripe payment page for the club membership subscription. After successful payment the member and boat records are created automatically."
 msgstr "Offentlig tilmeldingsformular til nye bådklubbens medlemmer. Indsamler personoplysninger og båddata, og sender ansøgeren til en Stripe-betalingsside for klubmedlemskabsabonnementet. Efter vellykket betaling oprettes medlems- og bådregistreringen automatisk."
 
@@ -351,4 +354,3 @@ msgstr "Tilmelderens bådnavn"
 
 msgid "<strong>Backward-compat alias:</strong> the pcio-vis-boat plugin also registers %s as an alias that renders this same form. Existing pages using that shortcode continue to work unchanged."
 msgstr "<strong>Bagudkompatibelt alias:</strong> pcio-vis-boat-pluginnet registrerer også %s som et alias, der viser den samme formular. Eksisterende sider, der bruger den shortcode, fungerer uændret videre."
-

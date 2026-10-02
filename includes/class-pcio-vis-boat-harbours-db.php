@@ -17,8 +17,14 @@ class PCIO_VIS_Boat_Harbours_DB {
 		return $wpdb->prefix . self::TABLE;
 	}
 
+	/** Table name for use in queries from other classes. */
+	public static function table_name(): string {
+		return self::t();
+	}
+
 	public static function install(): void {
 		global $wpdb;
+
 		$wpdb->query(
 			$wpdb->prepare(
 				'CREATE TABLE IF NOT EXISTS %i (
@@ -32,6 +38,124 @@ class PCIO_VIS_Boat_Harbours_DB {
 				self::t()
 			)
 		);
+
+		self::maybe_dedupe_names();
+		self::add_unique_index();
+	}
+
+	/**
+	 * Drop the harbours table. Used by PCIO_VIS_Boat_DB::drop_tables().
+	 */
+	public static function drop_table(): void {
+		global $wpdb;
+		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', self::t() ) );
+	}
+
+	/**
+	 * Deduplicate harbour names so the unique index can be created.
+	 *
+	 * Groups by the collated name, keeps the lowest id as the keeper, repoints
+	 * every `me_boat_boats` row from the duplicate to the keeper, then deletes
+	 * the duplicate harbour rows. Must run before add_unique_index().
+	 */
+	public static function maybe_dedupe_names(): void {
+		global $wpdb;
+
+		$tbl    = self::t();
+		$boats  = PCIO_VIS_Boat_DB::t_boats();
+		$exists = (int) $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $tbl ) );
+
+		// Nothing to repoint when the harbours or boats table is not there yet.
+		if ( ! $exists ) {
+			return;
+		}
+		if ( ! (int) $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $boats, 'harbour_id' ) ) ) {
+			return;
+		}
+
+		$dupes = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT name, COUNT(*) AS cnt FROM %i GROUP BY name HAVING cnt > 1',
+				$tbl
+			),
+			ARRAY_A
+		) ?: [];
+
+		foreach ( $dupes as $d ) {
+			$name    = (string) $d['name'];
+			$keepers = $wpdb->get_col(
+				$wpdb->prepare(
+					'SELECT id FROM %i WHERE name = %s ORDER BY id ASC',
+					$tbl,
+					$name
+				)
+			);
+			if ( count( $keepers ) <= 1 ) {
+				continue;
+			}
+			$keeper_id = (int) $keepers[0];
+			$duplicates = array_slice( $keepers, 1 );
+
+			foreach ( $duplicates as $dup_id ) {
+				$wpdb->update(
+					$boats,
+					[ 'harbour_id' => $keeper_id ],
+					[ 'harbour_id' => (int) $dup_id ],
+					[ '%d' ],
+					[ '%d' ]
+				);
+			}
+
+			// Repoint boats to the keeper, then remove the duplicate harbours.
+		$placeholders = implode( ',', array_fill( 0, count( $duplicates ), '%d' ) );
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM %i WHERE id IN ({$placeholders})",
+				array_merge( [ $tbl ], $duplicates )
+			)
+		);
+		}
+	}
+
+	/**
+	 * Add a case-insensitive unique index on the harbour name.
+	 *
+	 * The table collation (utf8mb4_unicode_ci) makes the index case-insensitive
+	 * for duplicate-name detection. Falls back to a prefix index if the host
+	 * rejects a full VARCHAR(128) index key.
+	 *
+	 * Idempotent: checks information_schema.STATISTICS before altering.
+	 */
+	public static function add_unique_index(): void {
+		global $wpdb;
+
+		$tbl    = self::t();
+		$exists = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s AND INDEX_NAME = %s',
+				$tbl,
+				'uniq_harbour_name'
+			)
+		);
+		if ( $exists ) {
+			return;
+		}
+
+		$result = $wpdb->query(
+			$wpdb->prepare(
+				'ALTER TABLE %i ADD UNIQUE INDEX uniq_harbour_name (name)',
+				$tbl
+			)
+		);
+
+		if ( false === $result ) {
+			$wpdb->query(
+				$wpdb->prepare(
+					'ALTER TABLE %i ADD UNIQUE INDEX uniq_harbour_name (name(64))',
+					$tbl
+				)
+			);
+		}
 	}
 
 	/** Populate from the bundled harbour list. No-op if rows already exist. */
@@ -79,6 +203,114 @@ class PCIO_VIS_Boat_Harbours_DB {
 	}
 
 	/**
+	 * Look up a harbour id by name, case-insensitively.
+	 *
+	 * The table has no unique index on name, so the lowest id wins to keep the
+	 * result deterministic.
+	 *
+	 * @return int Harbour id, or 0 when the name is unknown.
+	 */
+	public static function find_id_by_name( string $name ): int {
+		$name = trim( $name );
+		if ( '' === $name ) {
+			return 0;
+		}
+		global $wpdb;
+		return (int) $wpdb->get_var( $wpdb->prepare(
+			'SELECT id FROM %i WHERE name = %s ORDER BY id ASC LIMIT 1',
+			self::t(),
+			substr( $name, 0, 128 )
+		) );
+	}
+
+	/**
+	 * Check whether a harbour name already exists (case-insensitive via the
+	 * table collation). Excludes a given id so a harbour can be edited in place.
+	 */
+	public static function name_exists( string $name, int $exclude_id = 0 ): bool {
+		$name = trim( $name );
+		if ( '' === $name ) {
+			return false;
+		}
+		global $wpdb;
+		$sql = $wpdb->prepare(
+			'SELECT COUNT(*) FROM %i WHERE name = %s',
+			self::t(),
+			substr( $name, 0, 128 )
+		);
+		if ( $exclude_id > 0 ) {
+			$sql .= $wpdb->prepare( ' AND id <> %d', $exclude_id );
+		}
+		return (bool) $wpdb->get_var( $sql );
+	}
+
+	/**
+	 * Update a harbour's name and coordinates.
+	 */
+	public static function update( int $id, string $name, float $lat, float $lon ): bool {
+		global $wpdb;
+		return false !== $wpdb->update(
+			self::t(),
+			[
+				'name' => substr( sanitize_text_field( $name ), 0, 128 ),
+				'lat'  => $lat,
+				'lon'  => $lon,
+			],
+			[ 'id' => $id ],
+			[ '%s', '%f', '%f' ],
+			[ '%d' ]
+		);
+	}
+
+	/**
+	 * Delete a harbour. Returns false when no row was affected.
+	 */
+	public static function delete( int $id ): bool {
+		global $wpdb;
+		return false !== $wpdb->delete( self::t(), [ 'id' => $id ], [ '%d' ] )
+			&& $wpdb->rows_affected > 0;
+	}
+
+	/**
+	 * Count boats whose home harbour is the given id.
+	 */
+	public static function boat_count( int $id ): int {
+		global $wpdb;
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT COUNT(*) FROM %i WHERE harbour_id = %d',
+				PCIO_VIS_Boat_DB::t_boats(),
+				$id
+			)
+		);
+	}
+
+	/**
+	 * Returns every harbour with its boat count, for the management list.
+	 *
+	 * Uses a correlated subquery per row so MySQL/MariaDB functional-dependency
+	 * behaviour does not affect the result.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function get_all_for_manage(): array {
+		global $wpdb;
+		$tbl   = self::t();
+		$boats = PCIO_VIS_Boat_DB::t_boats();
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT h.id, h.name, h.lat, h.lon,
+				        (SELECT COUNT(*) FROM %i WHERE harbour_id = h.id) AS boat_count
+				 FROM %i h
+				 ORDER BY h.name ASC',
+				$boats,
+				$tbl
+			),
+			ARRAY_A
+		) ?: [];
+	}
+
+	/**
 	 * Returns every harbour with its member list.
 	 * Harbours with no boats are included (count = 0, members = []).
 	 *
@@ -90,12 +322,14 @@ class PCIO_VIS_Boat_Harbours_DB {
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				'SELECT h.id AS harbour_id, h.name AS harbour_name, h.lat, h.lon,
-				        b.owner_member_id, m.name AS member_name, m.member_number
+				        b.id AS boat_id,
+				        (SELECT COUNT(*) FROM %i b2 WHERE b2.harbour_id = h.id) AS boat_count,
+				        m.id AS member_id, m.name AS member_name, m.member_number
 				 FROM %i h
-				 LEFT JOIN %i b ON (b.harbour_id > 0 AND b.harbour_id = h.id)
-				                OR (b.harbour_id = 0 AND b.home_harbour = h.name)
-				 LEFT JOIN %i m ON m.id = b.owner_member_id
+				 LEFT JOIN %i b ON b.harbour_id = h.id
+				 LEFT JOIN %i m ON m.member_number = b.member_number
 				 ORDER BY h.name ASC, m.name ASC',
+				PCIO_VIS_Boat_DB::t_boats(),
 				self::t(),
 				PCIO_VIS_Boat_DB::t_boats(),
 				PCIO_VIS_DB::table()
@@ -113,17 +347,28 @@ class PCIO_VIS_Boat_Harbours_DB {
 					'name'       => (string) $row['harbour_name'],
 					'lat'        => (float) $row['lat'],
 					'lon'        => (float) $row['lon'],
-					'count'      => 0,
+					'count'      => (int) $row['boat_count'],
 					'members'    => [],
 				];
 			}
-			if ( ! empty( $row['owner_member_id'] ) ) {
-				$harbours[ $hid ]['members'][] = [
-					'name'          => (string) $row['member_name'],
-					'member_number' => (string) $row['member_number'],
-				];
-				$harbours[ $hid ]['count']++;
+			// Every member sharing the boat's membership number is a member of that
+			// harbour, so several core rows can resolve to the same boat row.
+			if ( empty( $row['member_id'] ) ) {
+				continue;
 			}
+			$key = (int) $row['member_id'];
+			if ( isset( $harbours[ $hid ]['members'][ $key ] ) ) {
+				continue;
+			}
+			$harbours[ $hid ]['members'][ $key ] = [
+				'name'          => (string) $row['member_name'],
+				'member_number' => (string) $row['member_number'],
+			];
+		}
+
+		foreach ( $harbours as $hid => $harbour ) {
+			ksort( $harbour['members'] );
+			$harbours[ $hid ]['members'] = array_values( $harbour['members'] );
 		}
 
 		return array_values( $harbours );

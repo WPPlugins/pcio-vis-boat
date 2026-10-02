@@ -1,8 +1,8 @@
-/* globals PCIO_VIS_Boat_SIGNUP */
+/* globals PCIO_VIS_Boat_Harbours */
 ( function () {
 	'use strict';
 
-	var CFG = window.PCIO_VIS_Boat_SIGNUP || {};
+	var CFG = window.PCIO_VIS_Boat_Harbours || {};
 	var form, errorBox, submitBtn, spinner;
 
 	function init() {
@@ -68,7 +68,7 @@
 			email:        val( 'email' ),
 			phone:        val( 'phone' ),
 			address:      val( 'address' ),
-			home_harbour: val( 'home_harbour' ),
+			harbour_id:   parseInt( val( 'harbour_id' ) || '0', 10 ),
 			boat_name:    val( 'boat_name' ),
 			boat_type:    val( 'boat_type' ),
 			boat_model:   val( 'boat_model' ),

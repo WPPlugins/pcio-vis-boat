@@ -46,11 +46,35 @@
 			render: ( r ) => r.mmsi ? escHtml( r.mmsi ) : '<span class="mep-muted">&ndash;</span>',
 		},
 		{
-			key: 'owner_name', label: T.owner       || 'Owner',        sortable: true,  filter: true,
-			text:   ( r ) => r.owner_name || String( r.owner_member_id ),
-			render: ( r ) => escHtml( r.owner_name || String( r.owner_member_id ) ),
+			key: 'crew', label: T.crew || 'Crew', sortable: false, filter: false,
+			text:   ( r ) => ( r.crew || [] ).join( ', ' ),
+			render: ( r ) => renderCrew( r ),
 		},
 	];
+
+	// Link to the member directory filtered to this boat's membership number,
+	// so every crew name on the row opens the same pre-filtered member table.
+	function memberUrl( r ) {
+		var base = CFG.membersUrl || '';
+		if ( ! base ) { return ''; }
+		return base + ( base.indexOf( '?' ) >= 0 ? '&' : '?' ) +
+			'member_number=' + encodeURIComponent( String( r.member_number || '' ) );
+	}
+
+	function renderCrew( r ) {
+		var names = Array.isArray( r.crew ) ? r.crew.filter( Boolean ) : [];
+		if ( ! names.length ) {
+			return r.member_number
+				? '<span class="mep-muted">' + escHtml( '#' + r.member_number ) + '</span>'
+				: '<span class="mep-muted">&ndash;</span>';
+		}
+		var href = CFG.canViewMembers ? memberUrl( r ) : '';
+		return names.map( function ( name ) {
+			return href
+				? '<a class="mep-link" href="' + escAttr( href ) + '">' + escHtml( name ) + '</a>'
+				: escHtml( name );
+		} ).join( ', ' );
+	}
 
 	// ── Bootstrap ─────────────────────────────────────────────────
 	console.log( '[pcio-vis-boat] IIFE running. CFG:', CFG, 'REST:', REST );
@@ -458,7 +482,7 @@
 		document.getElementById( 'me-boat-modal-title' ).textContent =
 			id ? ( T.editBoat || 'Edit boat' ) : ( T.createBoat || 'New boat' );
 		setF( 'f-boat-name',    boat?.boat_name          ?? '' );
-		setF( 'f-boat-owner',   boat?.owner_member_id != null ? String( boat.owner_member_id ) : '' );
+		setF( 'f-boat-owner',   boat?.member_number != null ? String( boat.member_number ) : '' );
 		setF( 'f-boat-type',    boat?.boat_type          ?? '' );
 		setF( 'f-boat-model',   boat?.boat_model         ?? '' );
 		setF( 'f-boat-harbour', boat?.home_harbour ?? '' );
@@ -484,7 +508,7 @@
 		const yr      = getF( 'f-boat-year' );
 		const payload = {
 			boat_name:    name,
-			home_harbour: getF( 'f-boat-harbour' ).trim(),
+			// The harbour is stored by id only; the text box is just the picker.
 			harbour_id:   parseInt( document.getElementById( 'f-boat-harbour-id' )?.value || '0', 10 ),
 			boat_type:    getF( 'f-boat-type'    ).trim(),
 			boat_model:   getF( 'f-boat-model'   ).trim(),
@@ -493,7 +517,7 @@
 			mmsi:         getF( 'f-boat-mmsi'    ).trim(),
 			note:         getF( 'f-boat-note'    ).trim(),
 		};
-		if ( ! editId ) { payload.owner_member_id = ownerId; }
+		if ( ! editId ) { payload.member_number = ownerId; }
 
 		const btn = document.getElementById( 'me-boat-save' );
 		btn.disabled = true;

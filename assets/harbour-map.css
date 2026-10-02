@@ -85,11 +85,14 @@
 .pcio-boat-signup__harbour-suggestions li {
 	cursor: pointer;
 	font-size: .95em;
+	list-style: none;
 	padding: .5em .75em;
 }
 
-.pcio-boat-signup__harbour-suggestions li:hover {
-	background: #f0f7ff;
+.pcio-boat-signup__harbour-suggestions li:hover,
+.pcio-boat-signup__harbour-suggestions li.is-highlighted {
+	background: #0073aa;
+	color: #fff;
 }
 
 .pcio-boat-signup__harbour-add-btn {
@@ -105,6 +108,69 @@
 
 .pcio-boat-signup__harbour-add-btn:hover {
 	color: #005f8e;
+}
+
+.pcio-boat-signup__harbour-hint {
+	margin: .35em 0 0;
+	font-size: .8em;
+	color: #64748b;
+}
+
+/* The same picker markup is reused on the member profile form. */
+.pcio-boat-profile__harbour-picker {
+	position: relative;
+}
+
+.pcio-boat-profile__harbour-suggestions {
+	background: #fff;
+	border: 1px solid #bbb;
+	border-radius: 0 0 4px 4px;
+	border-top: none;
+	box-shadow: 0 4px 8px rgba(0,0,0,.1);
+	left: 0;
+	list-style: none;
+	margin: 0;
+	max-height: 220px;
+	overflow-y: auto;
+	padding: 0;
+	position: absolute;
+	right: 0;
+	top: 100%;
+	z-index: 100;
+}
+
+.pcio-boat-profile__harbour-suggestions li {
+	cursor: pointer;
+	font-size: .95em;
+	list-style: none;
+	padding: .5em .75em;
+}
+
+.pcio-boat-profile__harbour-suggestions li:hover,
+.pcio-boat-profile__harbour-suggestions li.is-highlighted {
+	background: #0073aa;
+	color: #fff;
+}
+
+.pcio-boat-profile__harbour-add-btn {
+	background: none;
+	border: none;
+	color: #0073aa;
+	cursor: pointer;
+	font-size: .85em;
+	margin-top: .35em;
+	padding: 0;
+	text-decoration: underline;
+}
+
+.pcio-boat-profile__harbour-add-btn:hover {
+	color: #005f8e;
+}
+
+.pcio-boat-profile__harbour-hint {
+	margin: .35em 0 0;
+	font-size: .8em;
+	color: #64748b;
 }
 
 /* ── Add-on-map modal ─────────────────────────────────────────── */

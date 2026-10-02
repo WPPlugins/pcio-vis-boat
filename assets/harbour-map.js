@@ -1,4 +1,4 @@
-/* globals L, PCIO_VIS_Boat_MAP, PCIO_VIS_Boat_SIGNUP */
+/* globals L, PCIO_VIS_Boat_MAP, PCIO_VIS_Boat_Harbours */
 ( function () {
 	'use strict';
 
@@ -79,7 +79,7 @@
 	// ─────────────────────────────────────────────────────────────
 
 	function initHarbourPicker( input ) {
-		var CFG        = window.PCIO_VIS_Boat_SIGNUP || {};
+		var CFG        = window.PCIO_VIS_Boat_Harbours || {};
 		var i18n       = CFG.i18n || {};
 		var hiddenId   = document.getElementById( 'pcio-bs-harbour-id' );
 		var newName    = document.getElementById( 'pcio-bs-new-harbour-name' );
@@ -88,6 +88,8 @@
 		var suggestions= document.getElementById( 'pcio-bs-harbour-suggestions' );
 		var addBtn     = document.getElementById( 'pcio-bs-add-harbour-btn' );
 		var harbours   = [];
+		var currentIndex = -1;
+		var visibleHarbours = [];
 
 		// Pre-load harbour list.
 		if ( CFG.harboursRest ) {
@@ -96,14 +98,40 @@
 				.then( function ( data ) { harbours = data; } );
 		}
 
-		// Filter on input.
+		// Filter on input. Only the id is stored, so any manual edit drops the
+		// current selection instead of saving a name that belongs to another harbour.
 		input.addEventListener( 'input', function () {
+			if ( hiddenId ) { hiddenId.value = '0'; }
+			clearNewHarbour();
+			currentIndex = -1;
 			renderSuggestions( input.value.trim() );
 		} );
 
 		input.addEventListener( 'keydown', function ( e ) {
+			var items = suggestions.querySelectorAll( 'li' );
+			if ( ! items.length ) {
+				return;
+			}
+
 			if ( e.key === 'Escape' ) {
 				hideSuggestions();
+			} else if ( e.key === 'ArrowDown' ) {
+				e.preventDefault();
+				currentIndex = currentIndex < 0 ? 0 : Math.min( currentIndex + 1, items.length - 1 );
+				highlightItem( items, currentIndex );
+			} else if ( e.key === 'ArrowUp' ) {
+				e.preventDefault();
+				currentIndex = currentIndex <= 0 ? -1 : currentIndex - 1;
+				if ( currentIndex < 0 ) {
+					hideSuggestions();
+				} else {
+					highlightItem( items, currentIndex );
+				}
+			} else if ( e.key === 'Enter' ) {
+				if ( currentIndex >= 0 ) {
+					e.preventDefault();
+					selectHarbour( visibleHarbours[ currentIndex ] );
+				}
 			}
 		} );
 
@@ -113,6 +141,7 @@
 
 		function renderSuggestions( q ) {
 			suggestions.innerHTML = '';
+			visibleHarbours = [];
 			if ( ! q ) {
 				hideSuggestions();
 				return;
@@ -126,18 +155,35 @@
 				hideSuggestions();
 				return;
 			}
-			matches.forEach( function ( h ) {
+			matches.forEach( function ( h, i ) {
 				var li = document.createElement( 'li' );
 				li.setAttribute( 'role', 'option' );
+				li.id = 'pcio-bs-harbour-sugg-' + i;
 				li.textContent = h.name;
 				li.addEventListener( 'mousedown', function ( e ) {
 					e.preventDefault(); // Prevent blur before click registers.
 					selectHarbour( h );
 				} );
 				suggestions.appendChild( li );
+				visibleHarbours.push( h );
 			} );
+			currentIndex = -1;
 			suggestions.style.display = 'block';
 			input.setAttribute( 'aria-expanded', 'true' );
+		}
+
+		function highlightItem( items, index ) {
+			items.forEach( function ( item, i ) {
+				if ( i === index ) {
+					item.classList.add( 'is-highlighted' );
+					item.setAttribute( 'aria-selected', 'true' );
+					input.setAttribute( 'aria-activedescendant', item.id );
+					item.scrollIntoView( { block: 'nearest' } );
+				} else {
+					item.classList.remove( 'is-highlighted' );
+					item.setAttribute( 'aria-selected', 'false' );
+				}
+			} );
 		}
 
 		function selectHarbour( h ) {
@@ -169,6 +215,9 @@
 			suggestions.style.display = 'none';
 			suggestions.innerHTML     = '';
 			input.setAttribute( 'aria-expanded', 'false' );
+			input.removeAttribute( 'aria-activedescendant' );
+			currentIndex = -1;
+			visibleHarbours = [];
 		}
 
 		// "Add on map" modal.

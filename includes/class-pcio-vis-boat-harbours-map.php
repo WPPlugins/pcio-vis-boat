@@ -20,9 +20,14 @@ class PCIO_VIS_Boat_Harbours_Map {
 		?>
 		<hr style="margin:32px 0">
 
-		<!-- ─────────────────────────────────────────────────── -->
-		<h2><?php esc_html_e( '[pcio_boat_harbours_map]', 'pcio-vis-boat' ); ?></h2>
+		<h2 id="sc-boat-harbours-map"><?php esc_html_e( '[pcio_boat_harbours_map]', 'pcio-vis-boat' ); ?></h2>
 		<p><?php esc_html_e( 'Displays an interactive map with all registered harbours. Each harbour with at least one member shows a numbered badge with the count of members that have it as their home harbour. Clicking a marker opens a popup listing the members. Harbours with no members show a small anchor icon. Provided by the PCIO VIS Boat plugin.', 'pcio-vis-boat' ); ?></p>
+
+		<p>
+			<strong><?php esc_html_e( 'Required capability:', 'pcio-vis-boat' ); ?></strong>
+			<code class="pcio-sc-cap">vis_member</code>
+			<?php esc_html_e( '— member names and numbers are only loaded for logged-in members; visitors without the capability see the map without member badges.', 'pcio-vis-boat' ); ?>
+		</p>
 
 		<table class="pcio-sc-table wp-list-table widefat">
 			<thead><tr>
