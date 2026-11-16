@@ -30,7 +30,7 @@ class PCIO_VIS_Boat_Admin {
 			auth_redirect();
 			exit;
 		}
-		if ( ! current_user_can( 'vis_boat_manage' ) ) {
+		if ( ! current_user_can( 'vis_manage_users' ) ) {
 			wp_die(
 				esc_html__( 'You do not have permission to access this page.', 'pcio-vis-boat' ),
 				esc_html__( 'Access denied', 'pcio-vis-boat' ),
@@ -53,7 +53,14 @@ class PCIO_VIS_Boat_Admin {
 				'pcio-me-app',
 				plugins_url( 'assets/members.css', PCIO_VIS_PLUGIN_FILE ),
 				[],
-				'1.4.0'
+				'1.5.13'
+			);
+			wp_enqueue_script(
+				'pcio-me-search-select',
+				plugins_url( 'assets/search-select.js', PCIO_VIS_PLUGIN_FILE ),
+				[],
+				'1.0.0',
+				true
 			);
 		}
 
@@ -67,8 +74,8 @@ class PCIO_VIS_Boat_Admin {
 		wp_enqueue_script(
 			'pcio-me-boat-admin',
 			plugins_url( 'assets/boat-admin.js', PCIO_VIS_BOAT_FILE ),
-			[ 'pcio-vis-modal-guard' ],
-			PCIO_VIS_BOAT_VERSION . '.1',
+			[ 'pcio-vis-modal-guard', 'pcio-me-search-select' ],
+			PCIO_VIS_BOAT_VERSION . '.3',
 			true
 		);
 
@@ -88,6 +95,9 @@ class PCIO_VIS_Boat_Admin {
 					'boatType'         => __( 'Type', 'pcio-vis-boat' ),
 					'boatModel'        => __( 'Model', 'pcio-vis-boat' ),
 					'homeHarbour'      => __( 'Home harbour', 'pcio-vis-boat' ),
+					'chooseHarbour'    => __( 'Choose harbour', 'pcio-vis-boat' ),
+					'noHarbour'        => __( 'No harbour', 'pcio-vis-boat' ),
+					'noMatches'        => __( 'No matches', 'pcio-vis-boat' ),
 					'buildYear'        => __( 'Build year', 'pcio-vis-boat' ),
 					'sailId'           => __( 'Sail number', 'pcio-vis-boat' ),
 					'mmsi'             => __( 'MMSI', 'pcio-vis-boat' ),

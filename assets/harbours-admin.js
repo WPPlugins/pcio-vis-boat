@@ -61,7 +61,7 @@
 					'</div>' +
 				'</div>' +
 				'<div class="me-table-wrap">' +
-					'<table id="me-table">' +
+					'<table id="me-table" class="me-data-table">' +
 						'<thead>' +
 							'<tr class="me-head-row"><th>' + escHtml( T.harbourName || 'Harbour' ) + '</th><th>' + escHtml( T.latitude || 'Lat' ) + '</th><th>' + escHtml( T.longitude || 'Lon' ) + '</th><th>' + escHtml( T.boats || 'Boats' ) + '</th><th></th></tr>' +
 						'</thead>' +

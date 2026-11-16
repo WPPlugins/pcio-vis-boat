@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * REST controller for PCIO VIS Boat (namespace pcio-vis/v1).
  *
- * Admin (vis_boat_manage)
+ * Admin (vis_manage_users)
  *   GET    /boat/boats                          all boats
  *   POST   /boat/boats                          create boat
  *   GET    /boat/boats/{id}                     single boat
@@ -20,6 +20,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   GET    /boat/member/{member_id}             boats for a member (owner or crew)
  */
 class PCIO_VIS_Boat_Rest {
+
+	/** Business policy: owner + crew may not exceed this many members. */
+	private const MAX_CREW = 6;
+
+	/** Business policy: crew additions per membership per hour. */
+	private const CREW_ADD_LIMIT = 3;
+	private const CREW_ADD_WINDOW = 3600;
 
 	public function register(): void {
 		$ns = PCIO_VIS_REST_NS;
@@ -139,7 +146,7 @@ class PCIO_VIS_Boat_Rest {
 	// ── Permissions ───────────────────────────────────────────────
 
 	public function can_manage(): bool {
-		return current_user_can( 'vis_boat_manage' );
+		return current_user_can( 'vis_manage_users' );
 	}
 
 	/** Member may update only their own boat (verified by member_number). */
@@ -160,7 +167,7 @@ class PCIO_VIS_Boat_Rest {
 	 * Admins may view any member's boats; a logged-in member may view their own.
 	 */
 	public function can_view_member( WP_REST_Request $req ): bool {
-		if ( current_user_can( 'vis_boat_manage' ) ) {
+		if ( current_user_can( 'vis_manage_users' ) ) {
 			return true;
 		}
 		if ( ! is_user_logged_in() || ! class_exists( 'PCIO_VIS_Roles_DB' ) ) {
@@ -437,6 +444,32 @@ public function add_crew( WP_REST_Request $req ): WP_REST_Response {
 					409
 				);
 			}
+		}
+
+		// Never silently promote an existing WordPress account through a boat form.
+		if ( $existing_id <= 0 && email_exists( $email ) ) {
+			return new WP_REST_Response(
+				[ 'message' => __( 'This email already has a WordPress account. Please ask the person to sign in and join from their profile.', 'pcio-vis-boat' ) ],
+				409
+			);
+		}
+
+		$max_crew = max( 1, (int) apply_filters( 'pcio_boat_max_crew', self::MAX_CREW, $member_number ) );
+		$group    = PCIO_VIS_DB::get_member_ids_by_member_number( $member_number );
+		if ( count( $group ) >= $max_crew ) {
+			return new WP_REST_Response(
+				[ 'message' => __( 'This membership has reached the maximum number of crew members.', 'pcio-vis-boat' ) ],
+				409
+			);
+		}
+		if ( ! $this->crew_add_rate_allowed( $member_number ) ) {
+			return new WP_REST_Response(
+				[ 'message' => __( 'Too many crew additions. Please try again later.', 'pcio-vis-boat' ) ],
+				429
+			);
+		}
+
+		if ( $existing_id > 0 ) {
 			// Join the owner's membership group.
 			PCIO_VIS_DB::set_member_number( $existing_id, $member_number );
 			$crew_id = $existing_id;
@@ -451,6 +484,7 @@ public function add_crew( WP_REST_Request $req ): WP_REST_Response {
 				return new WP_REST_Response( [ 'message' => __( 'Could not create the crew member.', 'pcio-vis-boat' ) ], 500 );
 			}
 		}
+		$this->record_crew_add( $member_number );
 
 		// Provision a WP login and send the welcome / set-password email, but only
 		// when a brand-new WP account is created (avoid mailing existing accounts).
@@ -475,6 +509,22 @@ public function add_crew( WP_REST_Request $req ): WP_REST_Response {
 		);
 	}
 
+	/** Whether this membership may add another crew member in the current window. */
+	private function crew_add_rate_allowed( int $member_number ): bool {
+		$limit = max( 1, (int) apply_filters( 'pcio_boat_crew_add_limit', self::CREW_ADD_LIMIT, $member_number ) );
+		return (int) get_transient( $this->crew_add_key( $member_number ) ) < $limit;
+	}
+
+	private function record_crew_add( int $member_number ): void {
+		$key   = $this->crew_add_key( $member_number );
+		$count = (int) get_transient( $key );
+		set_transient( $key, $count + 1, self::CREW_ADD_WINDOW );
+	}
+
+	private function crew_add_key( int $member_number ): string {
+		return 'pcio_boat_crew_add_' . md5( (string) $member_number );
+	}
+
 	/** Remove a crew member from the boat's membership group. */
 	public function remove_my_crew( WP_REST_Request $req ): WP_REST_Response {
 		$member_id = (int) $req->get_param( 'mid' );
@@ -491,9 +541,27 @@ public function add_crew( WP_REST_Request $req ): WP_REST_Response {
 			);
 		}
 
+		// Only a member of this boat's own membership group may be unlinked.
+		// Without this check an owner could clear any member's number by ID.
+		if ( ! $this->member_belongs_to_boat( $member_id, $boat ) ) {
+			return new WP_REST_Response(
+				[ 'message' => __( 'Crew member not found.', 'pcio-vis-boat' ) ],
+				404
+			);
+		}
+
 		$this->unlink_member_from_group( $member_id );
 
 		return new WP_REST_Response( [ 'removed' => true ], 200 );
+	}
+
+	/** Whether the member currently shares the boat's membership number. */
+	private function member_belongs_to_boat( int $member_id, array $boat ): bool {
+		if ( $member_id <= 0 || ! class_exists( 'PCIO_VIS_DB' ) ) {
+			return false;
+		}
+		$member_number = (int) PCIO_VIS_DB::get_member_number_by_id( $member_id );
+		return $member_number > 0 && $member_number === (int) ( $boat['member_number'] ?? 0 );
 	}
 
 

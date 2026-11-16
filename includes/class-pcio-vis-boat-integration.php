@@ -59,7 +59,6 @@ class PCIO_VIS_Boat_Integration {
 	 * @return array<string,string>
 	 */
 	public function register_cap_labels( array $labels ): array {
-		$labels['vis_boat_manage'] = __( 'Manage boat register', 'pcio-vis-boat' );
 		return $labels;
 	}
 
@@ -273,7 +272,7 @@ class PCIO_VIS_Boat_Integration {
 	 * Render a "Boats" tile on the /vis/ home page for admins.
 	 */
 	public function render_home_card(): void {
-		if ( ! current_user_can( 'vis_boat_manage' ) ) {
+		if ( ! current_user_can( 'vis_manage_users' ) ) {
 			return;
 		}
 		$url = home_url( 'vis/boats/' );
@@ -310,7 +309,7 @@ class PCIO_VIS_Boat_Integration {
 	 * Render a "Harbours" tile on the /vis/ home page for admins.
 	 */
 	public function render_harbours_home_card(): void {
-		if ( ! current_user_can( 'vis_boat_manage' ) ) {
+		if ( ! current_user_can( 'vis_manage_users' ) ) {
 			return;
 		}
 		$url = home_url( 'vis/harbours/' );
@@ -376,7 +375,7 @@ class PCIO_VIS_Boat_Integration {
 	 * @return array<int,array<string,mixed>>
 	 */
 	public function add_nav_item( array $items, ?string $current_path ): array {
-		if ( ! current_user_can( 'vis_boat_manage' ) ) {
+		if ( ! current_user_can( 'vis_manage_users' ) ) {
 			return $items;
 		}
 		$items[] = [
@@ -399,7 +398,7 @@ class PCIO_VIS_Boat_Integration {
 	 * @return array<int|string,array<string,mixed>>
 	 */
 	public function add_harbours_nav_item( array $items, ?string $current_path ): array {
-		if ( ! current_user_can( 'vis_boat_manage' ) ) {
+		if ( ! current_user_can( 'vis_manage_users' ) ) {
 			return $items;
 		}
 		$items['harbours'] = [

@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   GET  /boat/harbours          list all harbours — public, non-personal
  *                                reference data (marina names + coordinates)
  *                                needed by the public sign-up harbour picker.
- *   POST /boat/harbours          create a new harbour — requires vis_boat_manage.
+ *   POST /boat/harbours          create a new harbour — requires vis_manage_users.
  *   GET  /boat/harbour-members   harbours with member names/numbers for the map —
  *                                requires vis_member (personal data).
  */
@@ -51,7 +51,7 @@ class PCIO_VIS_Boat_Harbours_Rest {
 			[
 				'methods'             => WP_REST_Server::EDITABLE,
 				'callback'            => [ $this, 'update_harbour' ],
-				'permission_callback' => [ $this, 'can_manage' ],
+				'permission_callback' => [ $this, 'can_edit_harbour' ],
 				'args'                => [
 					'id' => self::id_arg(),
 					'name' => [ 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ],
@@ -78,10 +78,26 @@ class PCIO_VIS_Boat_Harbours_Rest {
 
 	/** Only staff with the boat-register capability may create shared harbours. */
 	public function can_manage(): bool {
-		return current_user_can( 'vis_boat_manage' );
+		return current_user_can( 'vis_manage_users' );
 	}
 
 	/** Harbour-member data exposes member names/numbers — members only. */
+	/**
+	 * Managers may edit any harbour. A member may edit only the harbour where
+	 * their own boat is registered (their home harbour).
+	 */
+	public function can_edit_harbour( WP_REST_Request $req ): bool {
+		if ( current_user_can( 'vis_manage_users' ) ) {
+			return true;
+		}
+		if ( ! current_user_can( 'vis_member' ) || ! class_exists( 'PCIO_VIS_Roles_DB' ) ) {
+			return false;
+		}
+		$member_number = PCIO_VIS_Roles_DB::get_member_number_by_wp_user( get_current_user_id() );
+		$boat          = $member_number ? PCIO_VIS_Boat_DB::get_boat_by_member_number( $member_number ) : null;
+		return $boat && (int) $boat['harbour_id'] === (int) $req->get_param( 'id' );
+	}
+
 	public function can_view_members(): bool {
 		return current_user_can( 'vis_member' );
 	}
@@ -119,7 +135,11 @@ class PCIO_VIS_Boat_Harbours_Rest {
 		}
 		if ( PCIO_VIS_Boat_Harbours_DB::name_exists( $name ) ) {
 			return new WP_REST_Response(
-				[ 'message' => sprintf( __( 'A harbour named %s already exists.', 'pcio-vis-boat' ), $name ) ],
+				[ 'message' => sprintf(
+					/* translators: %s: the existing harbour name. */
+					__( 'A harbour named %s already exists.', 'pcio-vis-boat' ),
+					$name
+				) ],
 				409
 			);
 		}
@@ -151,7 +171,11 @@ class PCIO_VIS_Boat_Harbours_Rest {
 		}
 		if ( PCIO_VIS_Boat_Harbours_DB::name_exists( $name, $id ) ) {
 			return new WP_REST_Response(
-				[ 'message' => sprintf( __( 'A harbour named %s already exists.', 'pcio-vis-boat' ), $name ) ],
+				[ 'message' => sprintf(
+					/* translators: %s: the existing harbour name. */
+					__( 'A harbour named %s already exists.', 'pcio-vis-boat' ),
+					$name
+				) ],
 				409
 			);
 		}
@@ -172,11 +196,12 @@ class PCIO_VIS_Boat_Harbours_Rest {
 		if ( $count > 0 ) {
 			return new WP_REST_Response(
 				[ 'message' => sprintf(
+					/* translators: 1: harbour name, 2: number of boats using the harbour. */
 					_n(
-						/* translators: %s: harbour name, %d: boat count */
-						__( 'Harbour "%s" is used by %d boat. Move it to another harbour first.', 'pcio-vis-boat' ),
-						__( 'Harbour "%s" is used by %d boats. Move them to another harbour first.', 'pcio-vis-boat' ),
-						$count
+						'Harbour "%1$s" is used by %2$d boat. Move it to another harbour first.',
+						'Harbour "%1$s" is used by %2$d boats. Move them to another harbour first.',
+						$count,
+						'pcio-vis-boat'
 					),
 					$harbour['name'],
 					$count

@@ -114,7 +114,7 @@
 					'</div>' +
 				'</div>' +
 				'<div class="me-table-wrap">' +
-					'<table id="me-table">' +
+					'<table id="me-table" class="me-data-table">' +
 						'<thead>' +
 							'<tr class="me-head-row" id="me-boat-head"></tr>' +
 							'<tr class="me-filter-row" id="me-boat-filters"></tr>' +
@@ -147,11 +147,12 @@
 							'<div class="me-form-row">' +
 							'<div class="me-form-group">' +
 								'<label class="me-form-label" for="f-boat-harbour">' + escHtml( T.homeHarbour || 'Home harbour' ) + '</label>' +
-								'<div class="pcio-harbour-picker">' +
-									'<input class="me-form-input" type="text" id="f-boat-harbour" autocomplete="off" maxlength="200">' +
-									'<input type="hidden" id="f-boat-harbour-id" value="0">' +
-									'<ul id="f-boat-harbour-sugg" class="pcio-harbour-sugg" role="listbox"></ul>' +
-								'</div>' +
+								'<select class="me-form-input" id="f-boat-harbour" data-me-search-select' +
+									' data-placeholder="' + escAttr( T.chooseHarbour || 'Choose harbour' ) + '"' +
+									' data-search-placeholder="' + escAttr( T.search || 'Search…' ) + '"' +
+									' data-empty-text="' + escAttr( T.noMatches || 'No matches' ) + '">' +
+									'<option value="0">\u2014 ' + escHtml( T.noHarbour || 'No harbour' ) + ' \u2014</option>' +
+								'</select>' +
 							'</div>' +
 							fGroup( 'f-boat-year', T.buildYear || 'Build year', 'number', '', false, 'min="1800" max="2100"' ) +
 							'</div>' +
@@ -351,46 +352,30 @@
 		} catch {
 			allHarbours = [];
 		}
+		populateHarbourSelect();
+	}
+
+	function populateHarbourSelect( selectedId ) {
+		const sel = document.getElementById( 'f-boat-harbour' );
+		if ( ! sel ) { return; }
+		const current = selectedId !== undefined && selectedId !== null
+			? String( selectedId )
+			: ( sel.value || '0' );
+
+		sel.innerHTML = '<option value="0">\u2014 ' + escHtml( T.noHarbour || 'No harbour' ) + ' \u2014</option>' +
+			allHarbours.map( h => '<option value="' + escAttr( String( h.id ) ) + '">' + escHtml( h.name ) + '</option>' ).join( '' );
+		sel.value = Array.prototype.some.call( sel.options, o => o.value === current ) ? current : '0';
+
+		const api = window.PCIO_ME_SearchSelect
+			? window.PCIO_ME_SearchSelect.enhance( sel )
+			: null;
+		if ( api ) { api.refresh(); }
 	}
 
 	function initHarbourPicker() {
-		const input  = document.getElementById( 'f-boat-harbour' );
-		const hidden = document.getElementById( 'f-boat-harbour-id' );
-		const sugg   = document.getElementById( 'f-boat-harbour-sugg' );
-		if ( ! input || ! hidden || ! sugg ) { return; }
-
-		input.addEventListener( 'input', () => {
-			const q = input.value.trim().toLowerCase();
-			hidden.value = '0';
-			if ( ! q ) { hideSugg(); return; }
-			const matches = allHarbours.filter( h => h.name.toLowerCase().includes( q ) ).slice( 0, 12 );
-			if ( ! matches.length ) { hideSugg(); return; }
-			sugg.innerHTML = '';
-			matches.forEach( h => {
-				const li = document.createElement( 'li' );
-				li.textContent = h.name;
-				li.setAttribute( 'role', 'option' );
-				li.addEventListener( 'mousedown', e => {
-					e.preventDefault();
-					input.value  = h.name;
-					hidden.value = String( h.id );
-					hideSugg();
-				} );
-				sugg.appendChild( li );
-			} );
-			sugg.style.display = 'block';
-		} );
-
-		input.addEventListener( 'blur',    () => setTimeout( hideSugg, 150 ) );
-		input.addEventListener( 'keydown', e => {
-			if ( e.key === 'Escape' && sugg.style.display !== 'none' ) {
-				hideSugg();
-				e.preventDefault();
-				e.stopPropagation();
-			}
-		} );
-
-		function hideSugg() { sugg.style.display = 'none'; sugg.innerHTML = ''; }
+		const sel = document.getElementById( 'f-boat-harbour' );
+		if ( ! sel || ! window.PCIO_ME_SearchSelect ) { return; }
+		window.PCIO_ME_SearchSelect.enhance( sel );
 	}
 
 	// ── Render ────────────────────────────────────────────────────
@@ -489,9 +474,7 @@
 		setF( 'f-boat-owner',   boat?.member_number != null ? String( boat.member_number ) : '' );
 		setF( 'f-boat-type',    boat?.boat_type          ?? '' );
 		setF( 'f-boat-model',   boat?.boat_model         ?? '' );
-		setF( 'f-boat-harbour', boat?.home_harbour ?? '' );
-		const hhid = document.getElementById( 'f-boat-harbour-id' );
-		if ( hhid ) { hhid.value = String( boat?.harbour_id ?? 0 ); }
+		populateHarbourSelect( boat?.harbour_id ?? 0 );
 		setF( 'f-boat-year', boat?.build_year != null ? String( boat.build_year ) : '' );
 		setF( 'f-boat-sail',    boat?.sail_id            ?? '' );
 		setF( 'f-boat-mmsi',    boat?.mmsi               ?? '' );
@@ -518,8 +501,8 @@
 		const yr      = getF( 'f-boat-year' );
 		const payload = {
 			boat_name:    name,
-			// The harbour is stored by id only; the text box is just the picker.
-			harbour_id:   parseInt( document.getElementById( 'f-boat-harbour-id' )?.value || '0', 10 ),
+			// The harbour is stored by id only; the dropdown is just the picker.
+			harbour_id:   parseInt( getF( 'f-boat-harbour' ) || '0', 10 ),
 			boat_type:    getF( 'f-boat-type'    ).trim(),
 			boat_model:   getF( 'f-boat-model'   ).trim(),
 			build_year:   yr ? parseInt( yr, 10 ) : null,

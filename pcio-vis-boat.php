@@ -3,12 +3,12 @@
 Plugin Name:  PCIO VIS Boat
 Plugin URI:   https://www.pcio.dk/
 Description:  Extends PCIO VIS Member Event with a boat club register: boats owned by a membership number with everyone on that number as crew, a member self-service boat profile, and Boat Register and Harbours admin pages. Fields: home harbour, boat name, type, model, build year, sail number and MMSI.
-Version:      1.2.0
+Version:      1.3.0
 Author:       PCIO
 Author URI:   https://www.pcio.dk
 Requires at least: 6.2
 Requires PHP: 8.1
-Requires Plugins: pcio-vis-member-event, pcio-vis-tickets, pcio-vis-products
+Requires Plugins: pcio-vis-member-event
 License:      GPL-2.0-or-later
 License URI:  https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain:  pcio-vis-boat
@@ -44,9 +44,7 @@ class PCIO_VIS_Boat_Plugin {
 	/**
 	 * Capabilities granted to WP roles on activation.
 	 */
-	const CAP_ROLE_MAP = [
-		'vis_boat_manage' => [ 'editor', 'administrator' ],
-	];
+	const CAP_ROLE_MAP = [];
 
 	public static function register(): void {
 		add_action( 'admin_init',    [ 'PCIO_VIS_Boat_DB', 'install' ] );
@@ -98,14 +96,9 @@ register_activation_hook( __FILE__, [ 'PCIO_VIS_Boat_Plugin', 'activate' ] );
 register_deactivation_hook( __FILE__, [ 'PCIO_VIS_Boat_Plugin', 'deactivate' ] );
 
 add_action( 'plugins_loaded', static function (): void {
-	// "Requires Plugins" header blocks activation on WP 6.5+; these guards cover
-	// older cores and runtime deactivation of a dependency.
 	$pcio_vis_boat_missing = [];
 	if ( ! class_exists( 'PCIO_VIS_Plugin' ) ) {
 		$pcio_vis_boat_missing[] = 'pcio-vis-member-event';
-	}
-	if ( ! class_exists( 'PCIO_VIS_Products_DB' ) ) {
-		$pcio_vis_boat_missing[] = 'pcio-vis-products';
 	}
 	if ( $pcio_vis_boat_missing ) {
 		add_action( 'admin_notices', static function () use ( $pcio_vis_boat_missing ): void {

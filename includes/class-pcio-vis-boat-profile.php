@@ -223,7 +223,7 @@ public function extra_sections( array $sections ): array {
 		if ( ! is_user_logged_in() ) {
 			return false;
 		}
-		return current_user_can( 'vis_member' ) || current_user_can( 'vis_boat_manage' );
+		return current_user_can( 'vis_member' ) || current_user_can( 'vis_manage_users' );
 	}
 
 	/**

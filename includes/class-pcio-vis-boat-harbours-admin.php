@@ -29,7 +29,7 @@ class PCIO_VIS_Boat_Harbours_Admin {
 	 * wp-admin submenu callback — redirect to the front-end management page.
 	 */
 	public function serve_wp_admin(): void {
-		if ( ! current_user_can( 'vis_boat_manage' ) ) {
+		if ( ! current_user_can( 'vis_manage_users' ) ) {
 			wp_die(
 				esc_html__( 'You do not have permission to access this page.', 'pcio-vis-boat' ),
 				esc_html__( 'Access denied', 'pcio-vis-boat' ),
@@ -48,7 +48,7 @@ class PCIO_VIS_Boat_Harbours_Admin {
 			auth_redirect();
 			exit;
 		}
-		if ( ! current_user_can( 'vis_boat_manage' ) ) {
+		if ( ! current_user_can( 'vis_manage_users' ) ) {
 			wp_die(
 				esc_html__( 'You do not have permission to access this page.', 'pcio-vis-boat' ),
 				esc_html__( 'Access denied', 'pcio-vis-boat' ),
@@ -71,7 +71,7 @@ class PCIO_VIS_Boat_Harbours_Admin {
 				'pcio-me-app',
 				plugins_url( 'assets/members.css', PCIO_VIS_PLUGIN_FILE ),
 				[],
-				'1.4.0'
+				'1.5.13'
 			);
 		}
 
@@ -98,7 +98,7 @@ class PCIO_VIS_Boat_Harbours_Admin {
 			'pcio-vis-boat-harbours-admin',
 			plugins_url( 'assets/harbours-admin.js', PCIO_VIS_BOAT_FILE ),
 			[ 'leaflet', 'pcio-vis-modal-guard' ],
-			PCIO_VIS_BOAT_VERSION . '.1',
+			PCIO_VIS_BOAT_VERSION . '.2',
 			true
 		);
 

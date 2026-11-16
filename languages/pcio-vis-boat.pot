@@ -3,7 +3,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: PCIO VIS Boat 1.1\n"
+"Project-Id-Version: PCIO VIS Boat 1.3.0\n"
 "Report-Msgid-Bugs-To: https://www.pcio.dk/\n"
 "POT-Creation-Date: 2026-10-02 18:57+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -814,4 +814,20 @@ msgstr ""
 
 #: templates/signup.php:133
 msgid "Continue to payment"
+msgstr ""
+
+#: includes/class-pcio-vis-boat-rest.php
+msgid "Crew member not found."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-rest.php
+msgid "This email already has a WordPress account. Please ask the person to sign in and join from their profile."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-rest.php
+msgid "This membership has reached the maximum number of crew members."
+msgstr ""
+
+#: includes/class-pcio-vis-boat-rest.php
+msgid "Too many crew additions. Please try again later."
 msgstr ""

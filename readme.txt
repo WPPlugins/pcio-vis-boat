@@ -3,7 +3,7 @@ Contributors: pcio
 Tags: members, boats, club, nautical
 Requires at least: 6.2
 Tested up to: 7.1
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 Requires PHP: 8.1
 Requires Plugins: pcio-vis-member-event
 License: GPLv2 or later
@@ -98,10 +98,16 @@ Boat records are migrated automatically. The owner column becomes the membership
 
 == Upgrade Notice ==
 
+= 1.3.0 =
+Security update
+
 = 1.2.0 =
 Requires PCIO VIS Member Event 1.6 or later.
 
 == Changelog ==
+
+= 1.3.0 =
+* Security updates
 
 = 1.2.0 =
 * Added: **Change history with undo** — all writes to Vis tables are logged in the new `me_change_history` table, with undo data in `me_change_undo`. A new **Vis → History** admin page lists every change with filters and an Undo button, guarded by the new `vis_undo_changes` capability (granted to System Admin).

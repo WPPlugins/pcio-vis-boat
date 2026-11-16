@@ -254,7 +254,7 @@ class PCIO_VIS_Boat_DB {
 		global $wpdb;
 
 		$suppress = $wpdb->suppress_errors( true );
-		$result   = $wpdb->query( $sql );
+		$result   = $wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $sql is prepared at every call site.
 		$last     = (string) $wpdb->last_error;
 		$wpdb->suppress_errors( $suppress );
 

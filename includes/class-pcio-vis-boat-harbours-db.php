@@ -126,16 +126,8 @@ class PCIO_VIS_Boat_Harbours_DB {
 					[ '%d' ],
 					[ '%d' ]
 				);
+				$wpdb->delete( $tbl, [ 'id' => (int) $dup_id ], [ '%d' ] );
 			}
-
-			// Repoint boats to the keeper, then remove the duplicate harbours.
-		$placeholders = implode( ',', array_fill( 0, count( $duplicates ), '%d' ) );
-		$wpdb->query(
-			$wpdb->prepare(
-				"DELETE FROM %i WHERE id IN ({$placeholders})",
-				array_merge( [ $tbl ], $duplicates )
-			)
-		);
 		}
 	}
 
@@ -255,15 +247,20 @@ class PCIO_VIS_Boat_Harbours_DB {
 			return false;
 		}
 		global $wpdb;
-		$sql = $wpdb->prepare(
+		$name = substr( $name, 0, 128 );
+		if ( $exclude_id > 0 ) {
+			return (bool) $wpdb->get_var( $wpdb->prepare(
+				'SELECT COUNT(*) FROM %i WHERE name = %s AND id <> %d',
+				self::t(),
+				$name,
+				$exclude_id
+			) );
+		}
+		return (bool) $wpdb->get_var( $wpdb->prepare(
 			'SELECT COUNT(*) FROM %i WHERE name = %s',
 			self::t(),
-			substr( $name, 0, 128 )
-		);
-		if ( $exclude_id > 0 ) {
-			$sql .= $wpdb->prepare( ' AND id <> %d', $exclude_id );
-		}
-		return (bool) $wpdb->get_var( $sql );
+			$name
+		) );
 	}
 
 	/**
