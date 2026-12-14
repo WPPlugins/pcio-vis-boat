@@ -3,7 +3,7 @@
 Plugin Name:  PCIO VIS Boat
 Plugin URI:   https://www.pcio.dk/
 Description:  Extends PCIO VIS Member Event with a boat club register: boats owned by a membership number with everyone on that number as crew, a member self-service boat profile, and Boat Register and Harbours admin pages. Fields: home harbour, boat name, type, model, build year, sail number and MMSI.
-Version:      1.3.0
+Version:      1.4.0
 Author:       PCIO
 Author URI:   https://www.pcio.dk
 Requires at least: 6.2

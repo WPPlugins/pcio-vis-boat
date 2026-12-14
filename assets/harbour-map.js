@@ -3,8 +3,49 @@
 	'use strict';
 
 	// ── Shortcode map ─────────────────────────────────────────────
+	var fullscreenMaps = [];
+
 	document.querySelectorAll( '.pcio-boat-harbours-map' ).forEach( function ( el ) {
-		initHarbourMap( el );
+		var entry = initHarbourMap( el );
+		if ( entry ) {
+			fullscreenMaps.push( entry );
+		}
+	} );
+
+	function setFullscreen( entry, active ) {
+		entry.wrap.classList.toggle( 'is-fullscreen', active );
+		var anyFullscreen = fullscreenMaps.some( function ( e ) {
+			return e.wrap.classList.contains( 'is-fullscreen' );
+		} );
+		document.body.classList.toggle( 'pcio-hm-is-fullscreen', anyFullscreen );
+		entry.toggle.setAttribute( 'aria-expanded', active ? 'true' : 'false' );
+		var label = entry.toggle.querySelector( '.pcio-hm-fullscreen-toggle-label' );
+		var text  = active ? entry.toggle.dataset.labelCollapse : entry.toggle.dataset.labelExpand;
+		if ( label ) { label.textContent = text; }
+		entry.toggle.setAttribute( 'aria-label', text );
+		entry.toggle.setAttribute( 'title', text );
+		// Leaflet needs a size recalculation after the layout change.
+		setTimeout( function () { entry.map.invalidateSize(); }, 60 );
+		setTimeout( function () { entry.map.invalidateSize(); }, 350 );
+	}
+
+	document.addEventListener( 'keydown', function ( e ) {
+		if ( e.key !== 'Escape' ) {
+			return;
+		}
+		fullscreenMaps.forEach( function ( entry ) {
+			if ( entry.wrap.classList.contains( 'is-fullscreen' ) ) {
+				setFullscreen( entry, false );
+			}
+		} );
+	} );
+
+	window.addEventListener( 'resize', function () {
+		fullscreenMaps.forEach( function ( entry ) {
+			if ( entry.wrap.classList.contains( 'is-fullscreen' ) ) {
+				entry.map.invalidateSize();
+			}
+		} );
 	} );
 
 	// ── Sign-up picker ────────────────────────────────────────────
@@ -20,6 +61,16 @@
 		var i18n = CFG.i18n || {};
 
 		var map = L.map( el ).setView( [ 56.0, 10.5 ], 6 );
+
+		var wrap   = el.closest( '.pcio-boat-harbours-map-wrap' );
+		var toggle = wrap ? wrap.querySelector( '.pcio-hm-fullscreen-toggle' ) : null;
+		var entry  = wrap && toggle ? { wrap: wrap, toggle: toggle, map: map } : null;
+		if ( entry ) {
+			toggle.addEventListener( 'click', function () {
+				var active = ! wrap.classList.contains( 'is-fullscreen' );
+				setFullscreen( entry, active );
+			} );
+		}
 
 		L.tileLayer( 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 			attribution: '\xa9 <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -62,6 +113,8 @@
 					}
 				} );
 			} );
+
+		return entry;
 	}
 
 	function buildMemberPopup( h, i18n ) {

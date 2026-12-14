@@ -21,7 +21,7 @@ class PCIO_VIS_Boat_Harbours_Map {
 		<hr style="margin:32px 0">
 
 		<h2 id="sc-boat-harbours-map"><?php esc_html_e( '[pcio_boat_harbours_map]', 'pcio-vis-boat' ); ?></h2>
-		<p><?php esc_html_e( 'Displays an interactive map with all registered harbours. Each harbour with at least one member shows a numbered badge with the count of members that have it as their home harbour. Clicking a marker opens a popup listing the members. Harbours with no members show a small anchor icon. Provided by the PCIO VIS Boat plugin.', 'pcio-vis-boat' ); ?></p>
+		<p><?php esc_html_e( 'Displays an interactive map with all registered harbours. Each harbour with at least one member shows a numbered badge with the count of members that have it as their home harbour. Clicking a marker opens a popup listing the members. Harbours with no members show a small anchor icon. A full screen button in the top right of the map expands the map to fill the whole viewport (press Escape or click the button again to leave). Provided by the PCIO VIS Boat plugin.', 'pcio-vis-boat' ); ?></p>
 
 		<p>
 			<strong><?php esc_html_e( 'Required capability:', 'pcio-vis-boat' ); ?></strong>
@@ -73,8 +73,18 @@ class PCIO_VIS_Boat_Harbours_Map {
 
 		wp_add_inline_script( 'pcio-vis-boat-harbour-map', 'window.PCIO_VIS_Boat_MAP = ' . $cfg . ';', 'before' );
 
-		return '<div class="pcio-boat-harbours-map" style="height:' . esc_attr( $height ) . ';" aria-label="'
-			. esc_attr__( 'Harbour map', 'pcio-vis-boat' ) . '"></div>';
+		return '<div class="pcio-boat-harbours-map-wrap">'
+			. '<button type="button" class="pcio-hm-fullscreen-toggle" aria-expanded="false"'
+			. ' aria-label="' . esc_attr__( 'Full screen', 'pcio-vis-boat' ) . '"'
+			. ' title="' . esc_attr__( 'Full screen', 'pcio-vis-boat' ) . '"'
+			. ' data-label-expand="' . esc_attr__( 'Full screen', 'pcio-vis-boat' ) . '"'
+			. ' data-label-collapse="' . esc_attr__( 'Exit full screen', 'pcio-vis-boat' ) . '">'
+			. '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+			. '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+			. '</svg><span class="pcio-hm-fullscreen-toggle-label">' . esc_html__( 'Full screen', 'pcio-vis-boat' ) . '</span></button>'
+			. '<div class="pcio-boat-harbours-map" style="height:' . esc_attr( $height ) . ';" aria-label="'
+			. esc_attr__( 'Harbour map', 'pcio-vis-boat' ) . '"></div>'
+			. '</div>';
 	}
 
 	private function enqueue_assets(): void {
@@ -84,13 +94,13 @@ class PCIO_VIS_Boat_Harbours_Map {
 			'pcio-vis-boat-harbour-map',
 			PCIO_VIS_BOAT_URL . 'assets/harbour-map.css',
 			[ 'leaflet' ],
-			PCIO_VIS_BOAT_VERSION
+			PCIO_VIS_BOAT_VERSION . '.1'
 		);
 		wp_enqueue_script(
 			'pcio-vis-boat-harbour-map',
 			PCIO_VIS_BOAT_URL . 'assets/harbour-map.js',
 			[ 'leaflet', 'pcio-vis-modal-guard' ],
-			PCIO_VIS_BOAT_VERSION . '.1',
+			PCIO_VIS_BOAT_VERSION . '.2',
 			true
 		);
 	}

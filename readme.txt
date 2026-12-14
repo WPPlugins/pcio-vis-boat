@@ -2,8 +2,8 @@
 Contributors: pcio
 Tags: members, boats, club, nautical
 Requires at least: 6.2
-Tested up to: 7.1
-Stable tag: 1.3.0
+Tested up to: 7.2
+Stable tag: 1.4.0
 Requires PHP: 8.1
 Requires Plugins: pcio-vis-member-event
 License: GPLv2 or later
@@ -105,6 +105,9 @@ Security update
 Requires PCIO VIS Member Event 1.6 or later.
 
 == Changelog ==
+
+= 1.4.0 =
+* [pcio_boat_harbours_map] improved
 
 = 1.3.0 =
 * Security updates
