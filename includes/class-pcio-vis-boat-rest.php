@@ -310,10 +310,6 @@ public function add_crew( WP_REST_Request $req ): WP_REST_Response {
 				PCIO_VIS_Caps::revoke_membership( $wp_user_id );
 			}
 		}
-
-		if ( class_exists( 'PCIO_VIS_Products_Fulfillment' ) ) {
-			PCIO_VIS_Products_Fulfillment::refresh_number_status( $old_msn );
-		}
 	}
 
 	/**
@@ -439,8 +435,15 @@ public function add_crew( WP_REST_Request $req ): WP_REST_Response {
 			// (or WordPress account) that already carries the vis_member capability
 			// belongs to the membership system and must not be pulled into a boat group.
 			if ( $this->is_active_vis_member( $existing_id, $email ) ) {
+				$club_name = class_exists( 'PCIO_VIS_Settings' ) ? PCIO_VIS_Settings::club_name() : get_bloginfo( 'name' );
 				return new WP_REST_Response(
-					[ 'message' => __( 'This person is already a Vis member and cannot be added as crew.', 'pcio-vis-boat' ) ],
+					[
+						'message' => sprintf(
+							/* translators: %s: club name */
+							__( 'This person is already a %s member and cannot be added as crew.', 'pcio-vis-boat' ),
+							$club_name
+						),
+					],
 					409
 				);
 			}

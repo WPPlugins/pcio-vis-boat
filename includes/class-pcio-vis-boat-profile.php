@@ -444,7 +444,16 @@ public function extra_sections( array $sections ): array {
 			</legend>
 
 			<p class="pcio-ms-profile__note">
-				<?php esc_html_e( 'Everyone on this boat shares your membership number and subscription. Crew members cannot remove themselves, and only people who are not yet Vis members can be added.', 'pcio-vis-boat' ); ?>
+				<?php
+				$club_name = class_exists( 'PCIO_VIS_Settings' ) ? PCIO_VIS_Settings::club_name() : get_bloginfo( 'name' );
+				echo esc_html(
+					sprintf(
+						/* translators: %s: club name */
+						__( 'Everyone on this boat shares your membership number and subscription. Crew members cannot remove themselves, and only people who are not yet %s members can be added.', 'pcio-vis-boat' ),
+						$club_name
+					)
+				);
+				?>
 			</p>
 
 			<ul id="pcio-bs-crew-list" class="pcio-boat-profile__crew-list"></ul>

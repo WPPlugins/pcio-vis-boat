@@ -1,9 +1,12 @@
 ===== PCIO VIS Boat =====
 Contributors: pcio
+Author URI:        https://www.pcio.dk
+Plugin URI:        https://wordpress.org/plugins/pcio-vis-boat/
+Donate link:       https://www.paypal.com/donate/?hosted_button_id=DFM2JV8JKTTM6
 Tags: members, boats, club, nautical
 Requires at least: 6.2
 Tested up to: 7.2
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 Requires PHP: 8.1
 Requires Plugins: pcio-vis-member-event
 License: GPLv2 or later
@@ -105,6 +108,9 @@ Security update
 Requires PCIO VIS Member Event 1.6 or later.
 
 == Changelog ==
+
+= 1.5.0 =
+* Fixed delete issue
 
 = 1.4.0 =
 * [pcio_boat_harbours_map] improved

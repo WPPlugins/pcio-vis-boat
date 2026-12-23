@@ -635,10 +635,11 @@ class PCIO_VIS_Boat_DB {
 	}
 
 	/**
-	 * Delete the boat owned by a member unless there are other members with this member_number.
-	 * Called when the core deletes a member.
+	 * Delete the shared boat when no active members remain for its number.
+	 * Called when a member leaves or is deleted.
 	 */
 	public static function delete_member_data( int $member_id ): void {
+		global $wpdb;
 		$member = class_exists( 'PCIO_VIS_DB' ) ? PCIO_VIS_DB::get( $member_id ) : null;
 		if ( ! $member ) {
 			return;
@@ -651,8 +652,17 @@ class PCIO_VIS_Boat_DB {
 		if ( ! $boat ) {
 			return;
 		}
-		$owners = PCIO_VIS_DB::get_member_ids_by_member_number( $member_number );
-		if ( count( $owners ) <= 1 ) {
+		$owners = PCIO_VIS_DB::get_members_by_member_number( $member_number );
+		if ( '' !== $wpdb->last_error ) {
+			return;
+		}
+		$active_owners = array_filter(
+			$owners,
+			static function ( $owner ): bool {
+				return empty( $owner['leave_date'] );
+			}
+		);
+		if ( ! $active_owners ) {
 			self::delete_boat( (int) $boat['id'] );
 		}
 	}
